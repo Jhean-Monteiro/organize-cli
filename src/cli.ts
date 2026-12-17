@@ -3,6 +3,9 @@
 
 import {scanDirectory} from "./scanner.js"
 
+import path from "node:path"; // utilitário para mostrar caminhos curtos bonitos na saida do terminal
+import { executePlan } from "./executor.js"; // importa o executor que cria pastas, move arquivos e salva o log JSON
+
 const VERSION = "0.1.0"; // versão atual da ferramenta
 
 // função que imprime o manual de ajuda formatado no terminal
@@ -71,23 +74,34 @@ async function main() {
         process.exit(0);
     }
 
-    // imprime um cabeçalho indicando o modo atual
-    console.log(isDryRun ? "\n[MODO SIMULAÇÃO --dry-run] Nenhum arquivo foi movido:\n" : "\nPlano encontrado:\n");
-
-    // percorre cada movimento planejado e mostra de forma clara no terminal
-    for (const item of plan) {
-        console.log(
-            `   ${item.fileName} ---> ${item.category}/${item.fileName}`
-        );
+    
+    // SE FOR SIMULAÇÃO (--dry-run): apenas mostra o plano e encerra sem mover nada
+    if (isDryRun) {
+        console.log("\n[MODO SIMULAÇÃO --dry-run] Nenhum arquivo foi movido:\n");
+        for (const item of plan) {
+            console.log(`  ${item.fileName}  --->  ${item.category}/${item.fileName}`);
+        }
+        console.log(`\nTotal: ${plan.length} arquivo(s) classificados(s).`);
+        process.exit(0);
     }
 
-    // mostra o resumo final com a quantidade de arquivos encontrados
-    console.log(`\nTotal: ${plan.length} arquivos(s) classificado(s).`);
+    // se for execuçãp real: chama o executor para mover os arquivos de verdade
+    const moved = await executePlan(targetDir, plan);
+    // guarda o caminho absoluto da pasta para mostrar caminhos curtos no terminal
+    const baseDir = path.resolve(targetDir)
 
-    // aviso temporário até implementar a movimentação real
-    if (!isDryRun) {
-        console.log("falta implementar a movimentação real")
+    console.log("\nOrganização concluída! Arquivos movidos:\n");
+    for (const move of moved) {
+        // path.basename pega só o nome original (ex: foto.png)
+        const origName = path.basename(move.from);
+
+        // path.relative mostra só o trecho curto relativo à pasta (ex: Imagen/foto(1).png)
+        const shortDest = path.relative(baseDir,move.to);
+        console.log(`  ${origName}  --->  ${shortDest}`);
     }
+
+    console.log(`\nTotal: ${moved.length} arquivo(s) movido(s).`);
+    console.log('O histórico foi salvo em ~/.organize-cli-history.json.');
 }
 
 
