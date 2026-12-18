@@ -5,6 +5,7 @@ import {scanDirectory} from "./scanner.js"
 
 import path from "node:path"; // utilitário para mostrar caminhos curtos bonitos na saida do terminal
 import { executePlan } from "./executor.js"; // importa o executor que cria pastas, move arquivos e salva o log JSON
+import { undoLastOrganize } from "./undo.js"; // função responsável por desfazer a última orgnização
 
 const VERSION = "0.1.0"; // versão atual da ferramenta
 
@@ -48,8 +49,44 @@ async function main() {
     }
 
 
+    // se o usuario pediu para desfazer, executa a restauração pelo historico salvo
     if (firstArg === "undo") {
-        console.log("Comando 'undo' ainda será implementado");
+        // executa a estauração com base em ~/.organize-cli-history.json
+        const result = await undoLastOrganize();
+
+        // se não houver histórico salvo, avisa o usuário e encerra com sucesso
+        if (!result) {
+            console.log("Nenhuma organização recente encontrada para desfazer.")
+            process.exit(0);
+        }
+
+        // exibe a pasta restaurada e a data registrada no histórico
+        console.log(`\nDesfazendo organização de: ${result.targetDir}`);
+        console.log(`Data registrada: ${result.timestamp ?? "Não registrada"}`);
+
+        // lista cada arquivo devolvido usando caminhos relativos curtos
+        for (const move of result.restored) {
+            // caminho curto de onde o arquivo estava na subpasta
+            const shortCurrent = path.relative(result.targetDir, move.to)
+            // caminho curto para onde o arquivo voltou na raiz
+            const shortOriginal = path.relative(result.targetDir, move.from)
+            // imprime a restauração no terminal
+            console.log(`  ${shortCurrent}  --->  ${shortOriginal}`);
+        }
+
+        // exibe o total de arquivos restaurados
+        console.log(`\nTotal: ${result.restored.length} arquivo(s) restaurado(s).`);
+
+        // exibe quantas subpastas vazias foram removidas, se houver
+        if (result.removedDirs.length > 0) {
+            console.log(`Pastas vazias removidas: ${result.removedDirs.length}`);
+        }
+
+        // informa se algum arquivo precisou ser ignorado por segurança
+        if (result.skipped.length > 0) {
+            console.log(`Ignorados por segurança (${result.skipped.length}): ${result.skipped.join(", ")}`);
+        }
+
         process.exit(0);
     }
 
