@@ -43,6 +43,14 @@ const EXTENSION_MAP: Record<string, string> = {
     ".json": "Codigo",
     ".html": "Codigo",
     ".css": "Codigo",
+
+    // apresentações
+    ".pptx": "Apresentações",
+    ".ppt": "Apresentações",
+
+    // planilhas
+    ".xlsx": "Planilhas",
+    ".xls": "Planilhas"
 };
 
 
