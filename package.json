@@ -2,20 +2,23 @@
   "name": "organize-cli",
   "version": "1.0.0",
   "description": "CLI em Node.js + TypeScript para organizar pastas com modo --dry-run e undo",
-  "main": "index.js",
   "bin": {
     "organize": "./dist/cli.js"
   },
   "scripts": {
     "dev": "tsx src/cli.ts",
     "build": "tsc && chmod +x dist/cli.js",
-    "start": "node dist/cli.js"
+    "start": "node dist/cli.js",
+    "prepare": "npm run build"
   },
   "files": ["dist"],
   "keywords": ["cli", "node", "typescript", "organizer"],
   "author": "Jhean-Monteiro",
   "license": "ISC",
   "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "tsx": "^4.23.16",

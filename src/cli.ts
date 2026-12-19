@@ -7,7 +7,7 @@ import path from "node:path"; // utilitário para mostrar caminhos curtos bonito
 import { executePlan } from "./executor.js"; // importa o executor que cria pastas, move arquivos e salva o log JSON
 import { undoLastOrganize } from "./undo.js"; // função responsável por desfazer a última orgnização
 
-const VERSION = "0.1.0"; // versão atual da ferramenta
+const VERSION = "1.0.0"; // versão atual da ferramenta
 
 // função que imprime o manual de ajuda formatado no terminal
 function printHelp(): void {
@@ -15,11 +15,11 @@ function printHelp(): void {
 organize-cli v${VERSION} — Organizador de pastas pelo terminal
 
 Uso: 
-  organize <pasta>    Organiza os arquivos da pasta por categoria
+  organize <pasta>              Organiza os arquivos da pasta por categoria
   organize <pasta> --dry-run    Simula a organização SEM mover nenhum arquivo
-  organize undo     Desfaz a última organização realizada
-  organize --help, -h     Exibe ajuda
-  organize --version, -v     Exibe a versão da ferramenta
+  organize undo                 Desfaz a última organização realizada
+  organize --help, -h           Exibe ajuda
+  organize --version, -v        Exibe a versão da ferramenta
     `)
 }
 
@@ -147,6 +147,12 @@ main().catch((error: NodeJS.ErrnoException) => {
     // ENOENT = pasta não existe no disco
     if (error.code === "ENOENT") {
         console.error("Erro: a pasta informada não existe.");
+        process.exit(1);
+    }
+
+    // EACCES = usuário atual não tem permissão para ler ou modificar a pasta
+    if (error.code === "EACCES") {
+        console.error("Erro: sem permissão para acessar ou modificar esta pasta");
         process.exit(1);
     }
 
