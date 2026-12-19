@@ -1,6 +1,6 @@
-import fs from "node:fs/promises"; // importa funções assincronas de arquivos/pastas do Node (mkdir, rename, access, writeFile)
-import os from "node:os" // modulo do sistema operacional para descobrir a pasta pessoal do usuário (os.homedir)
-import path from "node:path" // utilitario para manipular caminhos (join, dirname, parse, resolve)
+import fs from "node:fs/promises"; // importa funções assíncronas de arquivos/pastas do Node (mkdir, rename, access, writeFile)
+import os from "node:os" // módulo do sistema operacional para descobrir a pasta pessoal do usuário (os.homedir)
+import path from "node:path" // utilitário para manipular caminhos (join, dirname, parse, resolve)
 import type { MovePlanItem } from "./scanner.js"; // apenas a interface de tipo
 
 
@@ -17,7 +17,7 @@ export interface OrganizeLog {
     moves: ExecutedMove[] // lista de todos os arquivos movidos
 }
 
-// endereço fixo do arquivo oculto de histórico na Home do usuário (/home/jhean/.organize-cli-history.json)
+// endereço fixo do arquivo oculto de histórico na Home do usuário (~/.organize-cli-history.json)
 export const LOG_FILE = path.join(os.homedir(), ".organize-cli-history.json")
 
 
@@ -40,14 +40,14 @@ async function resolveUniquePath(desiredPath: string) {
         return desiredPath;
     }
 
-    // desmonta "/tmp/Imagens/foto.png" em dir="/temp/Imagens", name="foto", ext=".png"
+    // desmonta "~/Downloads/Imagens/foto.png" em dir, name e ext
     const {dir, name, ext} = path.parse(desiredPath);
     // começa tentando o sufixo (1)
     let counter = 1;
 
     // repete incrementando (1), (2), (3)... até achar um nome que não exista ainda
     while (true) {
-        // monta o candidato (ex: /tmp/Imagens/foto (1).png)
+        // monta o candidato (ex: ~/Downloads/Imagens/foto (1).png)
         const candidate = path.join(dir, `${name} (${counter})${ext}`);
 
         // se esse nome candidato estiver livre, devolve ele
@@ -55,7 +55,7 @@ async function resolveUniquePath(desiredPath: string) {
             return candidate;
         }
 
-        // se já existir, tenta o proximo numero
+        // se já existir, tenta o próximo número
         counter++
     }
 }
@@ -66,12 +66,12 @@ export async function executePlan(
     targetDir: string,
     plan: MovePlanItem[],
 ) {
-    // guarda cada comivendo concluido para gravar no log do undo
+    // guarda cada movimento concluído para gravar no log do undo
     const executedMoves: ExecutedMove[] = []
 
-    // percore cada arquivo de cada vez do plano gerado pelo scanner.ts
+    // percorre cada arquivo de cada vez do plano gerado pelo scanner.ts
     for (const item of plan) {
-        // descobre qual é a subpasta destino (ex: /tmp/teste-organize/Imagens)
+        // descobre qual é a subpasta destino (ex: ~/Downloads/Imagens)
         const destDir = path.dirname(item.to);
         // cria a subpasta destino se ela ainda não existir
         await fs.mkdir(destDir, {recursive: true})

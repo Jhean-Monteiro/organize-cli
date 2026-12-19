@@ -1,11 +1,11 @@
-import fs from "node:fs/promises"; //módulo assíncrono de sistema de arquivos do Node
+import fs from "node:fs/promises"; // módulo assíncrono de sistema de arquivos do Node
 import path from "node:path"; // utilitário para montar e resolver caminhos no Linux/Windows
 import {classifyFile} from "./classifier.js"
 
 // define o formato de cada item do plano de movimentação
 export interface MovePlanItem {
     fileName: string; // nome original do arquivo (ex: curriculo.pdf)
-    category: string; // pasta destino escolhida(ex: PDFs)
+    category: string; // pasta destino escolhida (ex: PDFs)
     from: string; // caminho absoluto atual do arquivo
     to: string; // caminho absoluto futuro do arquivo
 }
@@ -31,9 +31,9 @@ export async function scanDirectory(targetDir: string) {
 
         // descobre a categoria do arquivo usando o classifier.ts
         const category = classifyFile(entry.name)
-        // monta o endereço atual do arquivo (ex: /tmp/teste-organize/foto.png)
+        // monta o endereço atual do arquivo (ex: ~/Downloads/foto.png)
         const from = path.join(absoluteDir, entry.name);
-        // monta o endereço futuro do arquivo (ex: /tmp/teste-organize/Imagens/foto.png)
+        // monta o endereço futuro do arquivo (ex: ~/Downloads/Imagens/foto.png)
         const to = path.join(absoluteDir, category, entry.name);
 
         // adiciona esse movimento planejado na lista

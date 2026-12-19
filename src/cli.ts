@@ -3,9 +3,9 @@
 
 import {scanDirectory} from "./scanner.js"
 
-import path from "node:path"; // utilitário para mostrar caminhos curtos bonitos na saida do terminal
+import path from "node:path"; // utilitário para mostrar caminhos curtos bonitos na saída do terminal
 import { executePlan } from "./executor.js"; // importa o executor que cria pastas, move arquivos e salva o log JSON
-import { undoLastOrganize } from "./undo.js"; // função responsável por desfazer a última orgnização
+import { undoLastOrganize } from "./undo.js"; // função responsável por desfazer a última organização
 
 const VERSION = "1.0.0"; // versão atual da ferramenta
 
@@ -49,9 +49,9 @@ async function main() {
     }
 
 
-    // se o usuario pediu para desfazer, executa a restauração pelo historico salvo
+    // se o usuário pediu para desfazer, executa a restauração pelo histórico salvo
     if (firstArg === "undo") {
-        // executa a estauração com base em ~/.organize-cli-history.json
+        // executa a restauração com base em ~/.organize-cli-history.json
         const result = await undoLastOrganize();
 
         // se não houver histórico salvo, avisa o usuário e encerra com sucesso
@@ -105,7 +105,7 @@ async function main() {
     // chama o scanner assíncrono para montar o plano de movimentação da pasta
     const plan = await scanDirectory(targetDir);
 
-    // se não houver nenhum arquivo comum par mover, avisa e encerra com sucesso
+    // se não houver nenhum arquivo comum para mover, avisa e encerra com sucesso
     if (plan.length === 0) {
         console.log("Nenhum arquivo encontrado para organizar nessa pasta.");
         process.exit(0);
@@ -122,7 +122,7 @@ async function main() {
         process.exit(0);
     }
 
-    // se for execuçãp real: chama o executor para mover os arquivos de verdade
+    // se for execução real: chama o executor para mover os arquivos de verdade
     const moved = await executePlan(targetDir, plan);
     // guarda o caminho absoluto da pasta para mostrar caminhos curtos no terminal
     const baseDir = path.resolve(targetDir)
@@ -132,7 +132,7 @@ async function main() {
         // path.basename pega só o nome original (ex: foto.png)
         const origName = path.basename(move.from);
 
-        // path.relative mostra só o trecho curto relativo à pasta (ex: Imagen/foto(1).png)
+        // path.relative mostra só o trecho curto relativo à pasta (ex: Imagens/foto (1).png)
         const shortDest = path.relative(baseDir,move.to);
         console.log(`  ${origName}  --->  ${shortDest}`);
     }
@@ -156,7 +156,7 @@ main().catch((error: NodeJS.ErrnoException) => {
         process.exit(1);
     }
 
-    //ENOTDIR = o usuário passou um arquivo em vez de uma pasta
+    // ENOTDIR = o usuário passou um arquivo em vez de uma pasta
     if (error.code === "ENOTDIR") {
         console.error("Erro: o caminho informado é um arquivo, não uma pasta.");
         process.exit(1);

@@ -22,7 +22,7 @@ async function fileExists(filePath: string): Promise<boolean> {
 
 // lê o histórico salvo, devolve os arquivos à origem e remove pastas vazias
 export async function undoLastOrganize(): Promise<UndoResult | null> {
-    // returna null se não existir nenhum arquivo de histórico salvo
+    // retorna null se não existir nenhum arquivo de histórico salvo
     if (!(await fileExists(LOG_FILE))) return null
 
     // lê o conteúdo textual do arquivo de histórico em UTF-8
@@ -42,7 +42,7 @@ export async function undoLastOrganize(): Promise<UndoResult | null> {
     // conjunto sem duplicatas das subpastas de onde saíram arquivos
     const touchedDirs = new Set<string>();
 
-    // percorre as movimentações de trás para frente (do ultimo movido ao primeiro)
+    // percorre as movimentações de trás para frente (do último movido ao primeiro)
     for (const move of [...log.moves].reverse()) {
         // confere se o arquivo ainda está no destino registrado no log
         const existsAtDest = await fileExists(move.to)
@@ -60,7 +60,7 @@ export async function undoLastOrganize(): Promise<UndoResult | null> {
 
         // registra o movimento desfeito
         restored.push(move)
-        // anota a subpasta para checar depois se ficou fazia
+        // anota a subpasta para checar depois se ficou vazia
         touchedDirs.add(path.dirname(move.to));
     }
 
